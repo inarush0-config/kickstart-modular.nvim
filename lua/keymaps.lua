@@ -6,7 +6,12 @@ end
 
 map('n', 's', '<Nop>') -- disable 's' in favor of mini.surround
 
-map('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Disable Highlight' })
+-- Also clears multicursors: the built-in clear (<C-l>) is taken by vim-tmux-navigator.
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+map('n', '<Esc>', function()
+    vim.cmd.nohlsearch()
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = 'Clear highlights and multicursors' })
 
 map('n', '<C-s>', '<Cmd>write<CR>', { desc = 'Save for muscle memory' })
 

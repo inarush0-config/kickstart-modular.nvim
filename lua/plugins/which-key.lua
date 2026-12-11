@@ -65,6 +65,13 @@ return {
       { '<leader>w', group = 'Workspace' },
     }
 
+    -- Labels for plugin/multicursor-next.lua
+    which_key.add {
+      { '<C-n>', desc = 'Multicursor: add cursor, next match', mode = 'n' },
+      { '<C-n>', desc = 'Multicursor: add cursor, next selection match', mode = 'x' },
+      { 'S', desc = 'Multicursor: cursor on every match', mode = 'x' },
+    }
+
     which_key.add {
       {
         '<leader>?',
