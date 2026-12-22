@@ -16,11 +16,11 @@ end, { desc = 'Clear highlights and multicursors' })
 map('n', '<C-s>', '<Cmd>write<CR>', { desc = 'Save for muscle memory' })
 
 map('n', '[d', function()
-    vim.diagnostic.jump { count = 1, float = true, severity = { min = vim.diagnostic.severity.HINT } }
+    vim.diagnostic.jump { count = -1, float = true, severity = { min = vim.diagnostic.severity.HINT } }
 end, { desc = 'Go to previous diagnostic message' })
 
 map('n', ']d', function()
-    vim.diagnostic.jump { count = -1, float = true, severity = { min = vim.diagnostic.severity.HINT } }
+    vim.diagnostic.jump { count = 1, float = true, severity = { min = vim.diagnostic.severity.HINT } }
 end, { desc = 'Go to next diagnostic message' })
 
 map('n', '<leader>e', function()
@@ -30,6 +30,18 @@ end, { desc = 'Show diagnostic error messages' })
 map('n', '<leader>q', function()
     vim.diagnostic.setloclist { source = true }
 end, { desc = 'Open diagnostic quickfix list' })
+
+-- clip2md is a local script that only exists on some machines
+if vim.fn.executable 'clip2md' == 1 then
+    map('n', '<leader>p', function()
+        local result = vim.system({ 'clip2md' }, { text = true }):wait()
+        if result.code ~= 0 then
+            vim.notify(vim.trim(result.stderr), vim.log.levels.WARN)
+            return
+        end
+        vim.api.nvim_put(vim.split(vim.trim(result.stdout), '\n'), 'l', true, true)
+    end, { desc = 'Paste clipboard as Markdown' })
+end
 
 map('n', 'gtd', function()
     vim.cmd("TSToolsGoToSourceDefinition")
