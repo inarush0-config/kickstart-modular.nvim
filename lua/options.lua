@@ -65,9 +65,17 @@ vim.opt.foldlevel = 99
 vim.opt.foldminlines = 2
 
 -- Prevent folded lines from having their background overwritten
-vim.opt.highlight:append {
-    Folded = { bg = 'NONE' },
-}
+local function clear_folded_bg()
+    local hl = vim.api.nvim_get_hl(0, { name = 'Folded', link = false })
+    hl.bg, hl.ctermbg = nil, nil
+    vim.api.nvim_set_hl(0, 'Folded', hl)
+end
+
+vim.api.nvim_create_autocmd('ColorScheme', {
+    group = vim.api.nvim_create_augroup('folded-no-bg', { clear = true }),
+    callback = clear_folded_bg,
+})
+clear_folded_bg()
 
 -- Filetype Associations
 vim.filetype.add {
@@ -97,7 +105,9 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     group = yankHighlight,
     desc = 'Highlight when yanking text',
     callback = function()
-        vim.highlight.on_yank()
+        local hl = vim.hl or vim.highlight
+        local highlight_op = hl.hl_op or hl.on_yank -- hl_op replaces on_yank in 0.13
+        highlight_op()
     end,
 })
 
@@ -117,6 +127,11 @@ vim.api.nvim_create_autocmd({ 'BufWritePre' }, {
     pattern = { '*' },
     callback = function(args)
         if not vim.bo[args.buf].modifiable then
+            return
+        end
+        -- Trailing spaces are meaningful in these
+        local keep_whitespace = { markdown = true, diff = true, gitcommit = true }
+        if keep_whitespace[vim.bo[args.buf].filetype] then
             return
         end
         local view = vim.fn.winsaveview()
