@@ -45,8 +45,19 @@ return {
         capabilities.general = capabilities.general or {}
         capabilities.general.positionEncodings = { 'utf-8' }
 
+        -- Python type checker: 'ty' or 'basedpyright' (both stay installed, only this one is enabled)
+        local python_lsp = 'ty'
+
         -- Define server configurations
         local servers = {
+            ty = {
+                capabilities = capabilities,
+                settings = {
+                    ty = {
+                        diagnosticMode = 'workspace',
+                    },
+                },
+            },
             basedpyright = {
                 capabilities = capabilities,
                 settings = {
@@ -150,6 +161,10 @@ return {
         -- Auto-generate ensure_installed from configured servers
         require('mason-lspconfig').setup {
             ensure_installed = vim.tbl_keys(servers),
+            -- Installed servers are enabled automatically, so exclude the unused Python one
+            automatic_enable = {
+                exclude = { python_lsp == 'ty' and 'basedpyright' or 'ty' },
+            },
         }
     end,
 
